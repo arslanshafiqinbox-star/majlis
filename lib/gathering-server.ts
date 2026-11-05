@@ -67,6 +67,7 @@ function toDiscoverGathering(
     host: organisation || "Community-hosted",
     verified: Boolean(organisation),
     type: gatheringTypeId(gathering.type_id),
+    country: gathering.country,
     image: gathering.gathering_photos[0] ?? "",
   };
 }

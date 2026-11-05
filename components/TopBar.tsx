@@ -9,7 +9,7 @@ import { clearUserSession, getUserSession } from "@/lib/user-session";
 
 const navLinks = [
   { href: "/", label: "Discover" },
-  { href: "/journal", label: "Journal" },
+  { href: "/journal/archive", label: "Archive" },
 ];
 
 export default function TopBar() {
@@ -51,33 +51,33 @@ export default function TopBar() {
   }
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-white [height:var(--topbar-height,4.25rem)]">
-      <div className="grid h-full w-full grid-cols-[1fr_auto_1fr] items-center px-6 sm:px-10 lg:px-14">
+    <header className="sticky top-0 z-40 w-full border-y border-[#2c2c2c] bg-[#141414] [height:var(--topbar-height,4.25rem)]">
+      <div className="grid h-full w-full grid-cols-[1fr_auto_1fr] items-center px-4 sm:px-8 lg:px-12">
         <Link
           href="/"
-          className="flex items-center gap-[0.45rem] justify-self-start text-[#1c2118]"
+          className="flex items-center gap-2 justify-self-start text-white"
         >
-          <MajlisMark className="h-[0.95rem] w-[0.95rem]" />
-          <span className="font-[family-name:var(--font-display)] text-[1.375rem] font-medium leading-none tracking-[-0.02em]">
-            Majlis
+          <MajlisMark className="h-3 w-3 text-[#e23b32] sm:h-3.5 sm:w-3.5" />
+          <span className="text-[0.72rem] font-bold uppercase leading-none tracking-[0.12em] sm:text-[0.95rem] sm:tracking-[0.14em]">
+            Khirka Events
           </span>
         </Link>
 
-        <nav className="flex items-center gap-8 justify-self-center">
+        <nav className="flex items-center gap-5 justify-self-center sm:gap-8">
           {navLinks.map((link) => {
             const active =
               link.href === "/"
                 ? pathname === "/" || pathname.startsWith("/gatherings")
-                : pathname.startsWith(link.href);
+                : pathname.startsWith("/journal");
 
             return (
               <Link
                 key={link.href}
                 href={link.href}
-                className={`relative font-[family-name:var(--font-display)] text-[1.05rem] leading-none tracking-[-0.01em] transition-colors ${
+                className={`relative text-[0.62rem] font-medium uppercase leading-none tracking-[0.16em] transition-colors sm:text-[0.7rem] sm:tracking-[0.18em] ${
                   active
-                    ? "pb-1.5 text-[#1c2118] after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:bg-[#a6342a] after:content-['']"
-                    : "text-[#8c857c] hover:text-[#1c2118]"
+                    ? "pb-1.5 text-white after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:bg-[#c45c3e] after:content-['']"
+                    : "text-[#8a8a8a] hover:text-white"
                 }`}
                 aria-current={active ? "page" : undefined}
               >
@@ -92,25 +92,26 @@ export default function TopBar() {
             <>
               <Link
                 href="/dashboard"
-                className="hidden max-w-[10rem] truncate text-[0.85rem] text-[#1c2118] sm:inline"
+                className="hidden max-w-[10rem] truncate text-[0.7rem] font-medium uppercase tracking-[0.14em] text-white/80 transition-colors hover:text-white sm:inline"
               >
                 {user.name}
               </Link>
               <button
                 type="button"
                 onClick={signOut}
-                className="text-[0.8rem] text-[#8c857c] transition-colors hover:text-[#1c2118]"
+                className="inline-flex items-center border border-white/30 px-3 py-2 text-[0.62rem] font-medium uppercase leading-none tracking-[0.14em] text-white transition-colors hover:border-white/70 sm:px-4 sm:text-[0.68rem]"
               >
                 Sign out
               </button>
             </>
           ) : (
             <Link
-              href="/sign-in"
-              className="inline-flex items-center rounded-full bg-black px-5 py-2.5 text-[0.8125rem] font-medium leading-none text-white transition-opacity hover:opacity-85"
+              href="/organization/auth"
+              className="inline-flex items-center gap-2 border border-white/35 px-3 py-2 text-[0.62rem] font-medium uppercase leading-none tracking-[0.12em] text-white transition-colors hover:border-white/70 sm:px-4 sm:text-[0.68rem] sm:tracking-[0.14em]"
             >
               <span className="sm:hidden">Sign in</span>
               <span className="hidden sm:inline">Sign in to submit a gathering</span>
+              <span aria-hidden>→</span>
             </Link>
           )}
         </div>

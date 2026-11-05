@@ -1,5 +1,5 @@
 import { ObjectId } from "mongodb";
-import { GATHERING_TYPES } from "@/lib/gatherings";
+import { GATHERING_COUNTRIES, GATHERING_TYPES } from "@/lib/gatherings";
 import type { GatheringDoc, GatheringSpeaker } from "@/lib/mongodb";
 
 export type PublicGathering = {
@@ -10,6 +10,7 @@ export type PublicGathering = {
   type_id: string;
   datetime: string;
   location: string;
+  country: string;
   location_link: string;
   booking: string;
   attendance: string;
@@ -31,6 +32,7 @@ export function toPublicGathering(doc: GatheringDoc): PublicGathering {
     type_id: doc.type_id,
     datetime: doc.datetime.toISOString(),
     location: doc.location,
+    country: doc.country ?? "",
     location_link: doc.location_link,
     booking: doc.booking,
     attendance: doc.attendance,
@@ -68,6 +70,7 @@ export function parseGatheringInput(body: Record<string, unknown>) {
   const type = String(body.type ?? typeMeta?.label ?? "").trim();
   const datetimeRaw = String(body.datetime ?? "").trim();
   const location = String(body.location ?? "").trim();
+  const country = String(body.country ?? "").trim();
   const location_link = String(body.location_link ?? "").trim();
   const booking = String(body.booking ?? "").trim();
   const attendance = String(body.attendance ?? "").trim();
@@ -79,6 +82,10 @@ export function parseGatheringInput(body: Record<string, unknown>) {
 
   if (!title || !type_id || !type || !datetimeRaw || !location || !aboutText) {
     throw new Error("Title, type, date/time, location, and about are required.");
+  }
+
+  if (!GATHERING_COUNTRIES.some((item) => item.id === country)) {
+    throw new Error("Choose UK or US.");
   }
 
   const datetime = new Date(datetimeRaw);
@@ -110,6 +117,7 @@ export function parseGatheringInput(body: Record<string, unknown>) {
     type_id,
     datetime,
     location,
+    country,
     location_link,
     booking,
     attendance,

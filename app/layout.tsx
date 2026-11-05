@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Fraunces, Geist, Geist_Mono, Libre_Bodoni } from "next/font/google";
+import { Anton, Fraunces, Geist, Geist_Mono, Libre_Bodoni } from "next/font/google";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -23,6 +23,12 @@ const displaySerif = Fraunces({
   subsets: ["latin"],
 });
 
+const poster = Anton({
+  variable: "--font-poster",
+  subsets: ["latin"],
+  weight: "400",
+});
+
 export const metadata: Metadata = {
   title: "Majlis",
   description: "Discover gatherings. Keep a journal.",
@@ -36,7 +42,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="scroll-smooth">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${heroSerif.variable} ${displaySerif.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} ${heroSerif.variable} ${displaySerif.variable} ${poster.variable} antialiased`}
       >
         {children}
       </body>

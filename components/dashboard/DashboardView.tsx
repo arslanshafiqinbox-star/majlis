@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Pencil, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import type { PublicUser } from "@/lib/auth-types";
 import type { PublicGathering } from "@/lib/gathering-posts";
@@ -65,12 +64,12 @@ export default function DashboardView() {
   const loadUser = useCallback(async () => {
     const res = await fetch("/api/auth/me");
     if (!res.ok) {
-      router.replace("/sign-in");
+      router.replace("/organization/auth");
       return;
     }
     const json = (await res.json()) as { user?: PublicUser };
     if (!json.user) {
-      router.replace("/sign-in");
+      router.replace("/organization/auth");
       return;
     }
     applyUser(json.user);
@@ -98,7 +97,7 @@ export default function DashboardView() {
     const session = getUserSession();
     if (session?.user) setUser(session.user);
     loadUser().catch(() => {
-      if (!getUserSession()) router.replace("/sign-in");
+      if (!getUserSession()) router.replace("/organization/auth");
     });
     loadGatherings().catch(() => {
       setError("Could not load gatherings.");
@@ -183,7 +182,7 @@ export default function DashboardView() {
 
   if (!user) {
     return (
-      <main className="bg-white px-6 py-20">
+      <main className="org-account">
         <p className="text-[#8c857c]">Loading…</p>
       </main>
     );
@@ -199,43 +198,36 @@ export default function DashboardView() {
       : "£10 a month";
 
   return (
-    <main className="bg-white px-6 py-12 sm:px-10 sm:py-16 lg:px-14">
-      <div className="mx-auto w-full max-w-7xl">
+    <main className="org-account">
+      <div className="mx-auto w-full max-w-6xl">
         <div className="flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <p className="flex items-center gap-3 text-[0.65rem] font-medium uppercase tracking-[0.22em] text-[#a6342a]">
-              <span className="h-px w-5 bg-[#a6342a]" />
+            <p className="flex items-center gap-2.5 text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-[#a34a3c]">
+              <span className="h-[2px] w-5 bg-[#a34a3c]" />
               Organisation account
             </p>
-            <h1 className="mt-3 font-[family-name:var(--font-display)] text-[2.75rem] leading-none tracking-[-0.03em] text-[#1c2118] sm:text-[3.15rem]">
-              {user.businessName}
-            </h1>
+            <h1 className="org-account-title">{user.businessName || user.name}</h1>
           </div>
 
-          <div className="text-left sm:pt-1 sm:text-right">
-            <p className="text-[0.95rem] text-[#1c2118]">{price}</p>
-            <p className="mt-1 text-[0.9rem] text-[#6b6560]">
+          <div className="text-left sm:pt-7 sm:text-right">
+            <p className="text-[0.95rem] font-bold uppercase tracking-[0.04em] text-[#141210]">
+              {price}
+            </p>
+            <p className="mt-1 text-[0.92rem] text-[#6d6862]">
               {paid
                 ? cancellingAtEnd
                   ? `Active until ${renews || "the end of this period"}`
                   : `Active, renews ${renews || "monthly"}`
                 : "Unpaid"}
             </p>
-            <p className="mt-2 text-[0.9rem] text-[#6b6560]">
-              <Link
-                href="/dashboard/profile"
-                className="transition-opacity hover:text-[#1c2118] hover:opacity-70"
-              >
-                Profile
-              </Link>
-              <span className="px-1.5">·</span>
+            <p className="mt-1 text-[0.92rem] text-[#6d6862]">
               {paid && !cancellingAtEnd ? (
                 <>
                   <button
                     type="button"
                     onClick={cancelMembership}
                     disabled={cancelling}
-                    className="transition-opacity hover:text-[#1c2118] hover:opacity-70 disabled:opacity-50"
+                    className="hover:text-[#141210] disabled:opacity-50"
                   >
                     {cancelling ? "Cancelling…" : "Cancel membership"}
                   </button>
@@ -247,114 +239,94 @@ export default function DashboardView() {
                     type="button"
                     onClick={startPayment}
                     disabled={paying}
-                    className="text-[#1c2118] transition-opacity hover:opacity-70 disabled:opacity-50"
+                    className="text-[#141210] hover:opacity-70 disabled:opacity-50"
                   >
                     {paying ? "Opening checkout…" : "Pay now"}
                   </button>
                   <span className="px-1.5">·</span>
                 </>
               ) : null}
-              <button
-                type="button"
-                onClick={signOut}
-                className="transition-opacity hover:text-[#1c2118] hover:opacity-70"
-              >
+              <button type="button" onClick={signOut} className="hover:text-[#141210]">
                 Sign out
               </button>
             </p>
-            {error ? (
-              <p className="mt-2 text-[0.85rem] text-[#b8573a]">{error}</p>
-            ) : null}
           </div>
         </div>
 
-        <section className="mt-16 border-t border-[#ece7e0] pt-12">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="flex items-center gap-3 text-[0.65rem] font-medium uppercase tracking-[0.22em] text-[#a6342a]">
-                <span className="h-px w-5 bg-[#a6342a]" />
-                Your gatherings
-              </p>
-              <p className="mt-2 text-[0.95rem] text-[#6b6560]">
-                {postedThisMonth} of {monthlyLimit} this month
-              </p>
-            </div>
-            {paid && postedThisMonth < monthlyLimit ? (
-              <Link
-                href="/dashboard/gatherings/new"
-                className="inline-flex items-center justify-center rounded-full bg-black px-5 py-2.5 text-[0.9rem] font-medium text-white transition-opacity hover:opacity-85"
-              >
-                Add a gathering
-              </Link>
-            ) : (
-              <p className="text-[0.9rem] text-[#6b6560]">
-                {paid
-                  ? "Monthly posting limit reached."
-                  : "Pay now to post gatherings."}
-              </p>
-            )}
-          </div>
+        <div className="org-account-rule" />
 
-          {gatherings.length === 0 ? (
-            <p className="mt-10 text-[0.95rem] text-[#8c857c]">
-              No gatherings posted yet.
-            </p>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-[1.02rem] text-[#3c3c3c]">
+            <span className="font-semibold text-[#a34a3c]">{postedThisMonth}</span>
+            {` of ${monthlyLimit} gatherings posted this month`}
+          </p>
+          {paid && postedThisMonth < monthlyLimit ? (
+            <Link href="/dashboard/gatherings/new" className="org-add-btn">
+              Add a gathering
+            </Link>
           ) : (
-            <ul className="mt-10 divide-y divide-[#f0ebe4]">
-              {gatherings.map((item) => (
-                <li
-                  key={item.id}
-                  className="flex flex-col gap-5 py-8 sm:flex-row sm:items-center sm:justify-between sm:gap-10"
-                >
-                  <div className="flex min-w-0 items-start gap-5 sm:items-center sm:gap-7">
-                    <div className="relative aspect-[5/4] w-[6.5rem] shrink-0 overflow-hidden bg-[#f3f1ec] sm:w-[7.5rem]">
-                      {item.gathering_photos[0] ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={item.gathering_photos[0]}
-                          alt=""
-                          className="h-full w-full object-cover"
-                        />
-                      ) : null}
-                    </div>
-                    <div className="min-w-0">
-                      <p className="flex items-center gap-3 text-[0.65rem] font-medium uppercase tracking-[0.22em] text-[#a6342a]">
-                        <span className="h-px w-5 bg-[#a6342a]" />
-                        {typeLabel(item.type_id, item.type)}
-                      </p>
-                      <h2 className="mt-2 font-[family-name:var(--font-display)] text-[1.7rem] leading-[1.15] tracking-[-0.03em] text-[#1c2118] sm:text-[1.9rem]">
-                        {item.title}
-                      </h2>
-                      <p className="mt-2 text-[0.95rem] text-[#8c857c]">
-                        {formatGatheringWhen(item.datetime)}
-                        <span className="px-1.5">·</span>
-                        {item.location}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-2">
-                    <Link
-                      href={`/dashboard/gatherings/${item.id}/edit`}
-                      aria-label={`Edit ${item.title}`}
-                      className="flex h-10 w-10 items-center justify-center text-[#1c2118] transition-opacity hover:opacity-60"
-                    >
-                      <Pencil className="h-[1.05rem] w-[1.05rem]" strokeWidth={1.6} />
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => setPendingDelete(item)}
-                      disabled={deletingId === item.id}
-                      aria-label={`Cancel ${item.title}`}
-                      className="flex h-10 w-10 items-center justify-center text-[#1c2118] transition-opacity hover:opacity-60 disabled:opacity-50"
-                    >
-                      <Trash2 className="h-[1.05rem] w-[1.05rem]" strokeWidth={1.6} />
-                    </button>
-                  </div>
-                </li>
-              ))}
-            </ul>
+            <p className="text-[0.95rem] text-[#6d6862]">
+              {paid ? "Monthly posting limit reached." : "Pay now to post gatherings."}
+            </p>
           )}
-        </section>
+        </div>
+
+        {error ? <p className="mt-4 text-[0.95rem] text-[#a34a3c]">{error}</p> : null}
+
+        <div className="org-account-rule" />
+
+        {gatherings.length === 0 ? (
+          <p className="text-[0.98rem] text-[#6d6862]">No gatherings posted yet.</p>
+        ) : (
+          <ul>
+            {gatherings.map((item) => (
+              <li
+                key={item.id}
+                className="flex flex-col gap-4 border-b border-[#d8d2c6] py-5 sm:flex-row sm:items-center sm:justify-between sm:gap-8"
+              >
+                <div className="flex min-w-0 items-center gap-4">
+                  <div className="h-14 w-14 shrink-0 overflow-hidden bg-[#e7e1d4]">
+                    {item.gathering_photos[0] ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={item.gathering_photos[0]}
+                        alt=""
+                        className="h-full w-full object-cover"
+                      />
+                    ) : null}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-[#a34a3c]">
+                      {typeLabel(item.type_id, item.type)}
+                    </p>
+                    <h2 className="org-gathering-title">{item.title}</h2>
+                    <p className="mt-1 text-[0.9rem] text-[#7a756e]">
+                      {formatGatheringWhen(item.datetime)}
+                      <span className="px-1.5">·</span>
+                      {item.country ? `${item.location} · ${item.country}` : item.location}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex shrink-0 items-center gap-2">
+                  <Link
+                    href={`/dashboard/gatherings/${item.id}/edit`}
+                    className="org-outline-btn"
+                  >
+                    Edit
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => setPendingDelete(item)}
+                    disabled={deletingId === item.id}
+                    className="org-outline-btn disabled:opacity-50"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
 
       {pendingDelete ? (

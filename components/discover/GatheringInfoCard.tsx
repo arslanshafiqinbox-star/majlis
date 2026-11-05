@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import {
   Calendar,
   CircleCheck,
@@ -51,12 +52,12 @@ function InfoRow({
   children: ReactNode;
 }) {
   return (
-    <div className="border-b border-[#f0ece6] py-[1.35rem] last:border-b-0">
-      <p className="flex items-center gap-2.5 text-[0.64rem] font-medium uppercase tracking-[0.18em] text-[#9a948c]">
-        <span className="text-[#a6342a]">{icon}</span>
+    <div className="border-b border-[#e4dfd6] py-4 last:border-b-0">
+      <p className="flex items-center gap-2 text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-[#a34a3c]">
+        <span>{icon}</span>
         {label}
       </p>
-      <div className="mt-2 pl-7 text-[0.98rem] leading-[1.55] text-[#1c2118]">
+      <div className="mt-1.5 pl-6 text-[0.95rem] leading-snug text-[#141210]">
         {children}
       </div>
     </div>
@@ -94,7 +95,7 @@ export default function GatheringInfoCard({
     const ics = [
       "BEGIN:VCALENDAR",
       "VERSION:2.0",
-      "PRODID:-//Majlis//Gathering//EN",
+      "PRODID:-//Khirka Events//Gathering//EN",
       "BEGIN:VEVENT",
       `DTSTAMP:${icsStamp(new Date())}`,
       `DTSTART:${icsStamp(start)}`,
@@ -126,33 +127,33 @@ export default function GatheringInfoCard({
   }
 
   return (
-    <div className="rounded-[1.15rem] border border-[#efeae3] bg-white px-7 py-7 shadow-[0_22px_55px_rgba(28,33,24,0.08)]">
-      <InfoRow icon={<Calendar className="h-4 w-4" strokeWidth={1.75} />} label="Date & time">
+    <div className="border border-[#ddd8cc] bg-[#f7f4ee] px-5 py-2">
+      <InfoRow icon={<Calendar className="h-3.5 w-3.5" strokeWidth={1.75} />} label="Date & time">
         {formatWhen(datetime)}
       </InfoRow>
 
-      <InfoRow icon={<MapPin className="h-4 w-4" strokeWidth={1.75} />} label="Location">
+      <InfoRow icon={<MapPin className="h-3.5 w-3.5" strokeWidth={1.75} />} label="Location">
         <p>{location}</p>
         {locationHref ? (
           <a
             href={locationHref}
             target="_blank"
             rel="noreferrer"
-            className="mt-2 inline-block text-[0.95rem] text-[#a6342a] underline decoration-[#a6342a]/35 underline-offset-[5px] hover:opacity-70"
+            className="mt-1 inline-block text-[0.92rem] text-[#a34a3c] underline decoration-[#a34a3c] underline-offset-2"
           >
             View location
           </a>
         ) : null}
       </InfoRow>
 
-      <InfoRow icon={<UserRound className="h-4 w-4" strokeWidth={1.75} />} label="Organiser">
+      <InfoRow icon={<UserRound className="h-3.5 w-3.5" strokeWidth={1.75} />} label="Organiser">
         {host}
         {verified ? ", Verified" : ""}
       </InfoRow>
 
       {attendance ? (
         <InfoRow
-          icon={<CircleCheck className="h-4 w-4" strokeWidth={1.75} />}
+          icon={<CircleCheck className="h-3.5 w-3.5" strokeWidth={1.75} />}
           label="Attendance"
         >
           {attendance}
@@ -160,15 +161,15 @@ export default function GatheringInfoCard({
       ) : null}
 
       {booking ? (
-        <InfoRow icon={<Link2 className="h-4 w-4" strokeWidth={1.75} />} label="Booking or website">
+        <InfoRow icon={<Link2 className="h-3.5 w-3.5" strokeWidth={1.75} />} label="Booking or website">
           {bookingHref ? (
             <a
               href={bookingHref}
               target="_blank"
               rel="noreferrer"
-              className="break-words underline decoration-[#1c2118]/18 underline-offset-[5px] hover:opacity-70"
+              className="break-all underline decoration-[#141210]/30 underline-offset-2"
             >
-              {booking.replace(/^https?:\/\//, "")}
+              {booking}
             </a>
           ) : (
             booking
@@ -176,23 +177,30 @@ export default function GatheringInfoCard({
         </InfoRow>
       ) : null}
 
-      <div className="pt-5">
+      <div className="grid gap-2.5 py-5">
         <button
           type="button"
           onClick={addToCalendar}
-          className="w-full rounded-md bg-[#1c2118] px-4 py-3.5 text-[0.95rem] font-medium text-white transition-opacity hover:opacity-85"
+          className="h-11 w-full border border-[#1c1c1c] bg-transparent text-[0.72rem] font-bold uppercase tracking-[0.14em] text-[#141210] transition-colors hover:bg-[#141210] hover:text-[#f4f0e6]"
         >
           Add to calendar
         </button>
         <button
           type="button"
           onClick={() => void share()}
-          className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-md border border-[#e4dfd8] px-4 py-3.5 text-[0.95rem] text-[#1c2118] transition-colors hover:border-[#1c2118]"
+          className="inline-flex h-11 w-full items-center justify-center gap-2 border border-[#ddd8cc] bg-transparent text-[0.72rem] font-bold uppercase tracking-[0.14em] text-[#141210]"
         >
-          <Share2 className="h-4 w-4" strokeWidth={1.75} />
+          <Share2 className="h-3.5 w-3.5" strokeWidth={1.75} />
           {copied ? "Link copied" : "Share"}
         </button>
       </div>
+
+      <p className="pb-4 text-[0.78rem] leading-snug text-[#8a8680]">
+        Run by {host}, not Khirka Events. Please check details with them before you go.{" "}
+        <Link href="/about-listings" className="text-[#141210] underline decoration-[#a34a3c] underline-offset-2">
+          About listings
+        </Link>
+      </p>
     </div>
   );
 }

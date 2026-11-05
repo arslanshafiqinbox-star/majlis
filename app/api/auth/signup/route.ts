@@ -14,12 +14,18 @@ export async function POST(request: Request) {
       businessEmail?: string;
       password?: string;
       passwordAgain?: string;
+      address?: string;
+      city?: string;
+      postcode?: string;
     };
 
     const name = body.name?.trim() ?? "";
     const email = body.email?.trim().toLowerCase() ?? "";
     const businessName = body.businessName?.trim() ?? "";
     const businessEmail = body.businessEmail?.trim().toLowerCase() || null;
+    const address = body.address?.trim() ?? "";
+    const city = body.city?.trim() ?? "";
+    const postcode = body.postcode?.trim() ?? "";
     const password = body.password ?? "";
     const passwordAgain = body.passwordAgain ?? "";
 
@@ -73,6 +79,9 @@ export async function POST(request: Request) {
       email,
       businessName,
       businessEmail,
+      ...(address ? { address } : {}),
+      ...(city ? { city } : {}),
+      ...(postcode ? { postcode } : {}),
       passwordHash: await hashPassword(password),
       paymentStatus: false,
       isAdmin: isAdminEmail(email) || isSuperAdminEmail(email),

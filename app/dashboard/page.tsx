@@ -5,7 +5,7 @@ export default function DashboardPage() {
   return (
     <Suspense
       fallback={
-        <main className="bg-white px-6 py-20">
+        <main className="org-account">
           <p className="text-[#8c857c]">Loading…</p>
         </main>
       }

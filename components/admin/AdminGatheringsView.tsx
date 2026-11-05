@@ -179,7 +179,9 @@ export default function AdminGatheringsView() {
                     <td className="whitespace-nowrap py-2 pr-4 text-[#6b6560]">
                       {formatWhen(item.datetime)}
                     </td>
-                    <td className="py-2 pr-4 text-[#6b6560]">{item.location}</td>
+                    <td className="py-2 pr-4 text-[#6b6560]">
+                      {item.country ? `${item.location}, ${item.country}` : item.location}
+                    </td>
                     <td className="py-2 pr-4 text-[#6b6560]">
                       {item.organisation?.businessName ?? "—"}
                     </td>

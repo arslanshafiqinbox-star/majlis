@@ -337,12 +337,45 @@ export async function getNewsletterEmailsCollection(): Promise<
   return db.collection<NewsletterEmailDoc>("newsletter_emails");
 }
 
+export type ContactMessageDoc = {
+  _id?: import("mongodb").ObjectId;
+  name: string;
+  email: string;
+  message: string;
+  created_at: Date;
+};
+
+export async function getContactMessagesCollection(): Promise<
+  Collection<ContactMessageDoc>
+> {
+  const db = await getDb();
+  return db.collection<ContactMessageDoc>("contact_messages");
+}
+
+export type CountryDoc = {
+  _id?: import("mongodb").ObjectId;
+  name: string;
+  name_lower: string;
+  created_at: Date;
+  updated_at: Date;
+};
+
+export async function getCountriesCollection(): Promise<Collection<CountryDoc>> {
+  const db = await getDb();
+  const collection = db.collection<CountryDoc>("countries");
+  await collection.createIndex({ name_lower: 1 }, { unique: true });
+  return collection;
+}
+
 export type UserDoc = {
   _id?: import("mongodb").ObjectId;
   name: string;
   email: string;
   businessName: string;
   businessEmail: string | null;
+  address?: string;
+  city?: string;
+  postcode?: string;
   passwordHash: string;
   paymentStatus: boolean;
   isAdmin: boolean;
@@ -408,6 +441,7 @@ export type GatheringDoc = {
   type_id: string;
   datetime: Date;
   location: string;
+  country?: string;
   location_link: string;
   booking: string;
   attendance: string;

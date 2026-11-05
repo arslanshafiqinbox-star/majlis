@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import HtmlEditor, { htmlIsEmpty } from "@/components/admin/HtmlEditor";
-import { GATHERING_TYPES } from "@/lib/gatherings";
+import { GATHERING_COUNTRIES, GATHERING_TYPES } from "@/lib/gatherings";
 import type { PublicGathering } from "@/lib/gathering-posts";
 
 const fieldClass =
@@ -31,6 +31,7 @@ export default function GatheringForm({
   const [typeId, setTypeId] = useState<string>(GATHERING_TYPES[0].id);
   const [datetime, setDatetime] = useState("");
   const [location, setLocation] = useState("");
+  const [country, setCountry] = useState<string>(GATHERING_COUNTRIES[0].id);
   const [locationLink, setLocationLink] = useState("");
   const [booking, setBooking] = useState("");
   const [attendance, setAttendance] = useState("");
@@ -62,6 +63,11 @@ export default function GatheringForm({
         setTypeId(item.type_id);
         setDatetime(toLocalInput(item.datetime));
         setLocation(item.location);
+        setCountry(
+          GATHERING_COUNTRIES.some((option) => option.id === item.country)
+            ? item.country
+            : GATHERING_COUNTRIES[0].id
+        );
         setLocationLink(item.location_link);
         setBooking(item.booking);
         setAttendance(item.attendance);
@@ -97,6 +103,7 @@ export default function GatheringForm({
         type_id: typeId,
         datetime: new Date(datetime).toISOString(),
         location,
+        country,
         location_link: locationLink,
         booking,
         attendance,
@@ -211,6 +218,24 @@ export default function GatheringForm({
               required
               className={fieldClass}
             />
+          </label>
+
+          <label className="mt-8 block">
+            <span className="text-[0.65rem] font-medium uppercase tracking-[0.16em] text-[#8c857c]">
+              Country
+            </span>
+            <select
+              value={country}
+              onChange={(e) => setCountry(e.target.value)}
+              required
+              className={`${fieldClass} bg-white`}
+            >
+              {GATHERING_COUNTRIES.map((option) => (
+                <option key={option.id} value={option.id}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
           </label>
 
           <label className="mt-8 block">

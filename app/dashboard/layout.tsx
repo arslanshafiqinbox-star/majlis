@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import DashboardTopBar from "@/components/dashboard/DashboardTopBar";
+import TopBar from "@/components/TopBar";
 
 export const metadata: Metadata = {
-  title: "Dashboard — Majlis",
+  title: "Organisation account — Khirka Events",
 };
 
 export default function DashboardLayout({
@@ -11,8 +11,8 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <div className="flex min-h-dvh flex-col bg-white">
-      <DashboardTopBar />
+    <div className="org-account-shell">
+      <TopBar />
       <div className="flex-1">{children}</div>
     </div>
   );

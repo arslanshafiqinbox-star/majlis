@@ -1,3 +1,10 @@
+export const GATHERING_COUNTRIES = [
+  { id: "UK", label: "UK" },
+  { id: "US", label: "US" },
+] as const;
+
+export type GatheringCountryId = (typeof GATHERING_COUNTRIES)[number]["id"];
+
 export const GATHERING_TYPES = [
   { id: "mawlid", label: "Mawlid" },
   { id: "dhikr", label: "Dhikr" },
@@ -31,6 +38,7 @@ export type Gathering = {
   host: string;
   verified: boolean;
   type: GatheringTypeId;
+  country?: string;
   image: string;
 };
 
@@ -227,16 +235,19 @@ export function filterGatherings(
     tab,
     types,
     distance,
+    country,
   }: {
     query: string;
     tab: GatheringTabId;
     types: GatheringTypeId[];
     distance: DistanceFilter;
+    country?: string;
   }
 ) {
   const needle = query.trim().toLowerCase();
 
   return items.filter((item) => {
+    if (country && (item.country || "UK") !== country) return false;
     if (tab !== "all" && item.type !== tab) return false;
     if (!types.includes(item.type)) return false;
     if (
@@ -278,6 +289,8 @@ export function groupGatherings(items: Gathering[]) {
   const endOfWeek = new Date(now);
   endOfWeek.setDate(now.getDate() + ((7 - now.getDay()) % 7));
   endOfWeek.setHours(23, 59, 59, 999);
+  const endOfNextWeek = new Date(endOfWeek);
+  endOfNextWeek.setDate(endOfWeek.getDate() + 7);
   const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0);
   endOfMonth.setHours(23, 59, 59, 999);
 
@@ -292,6 +305,7 @@ export function groupGatherings(items: Gathering[]) {
     });
 
     if (date <= endOfWeek) label = "This week";
+    else if (date <= endOfNextWeek) label = "Next week";
     else if (date <= endOfMonth) label = "Later this month";
 
     const list = buckets.get(label) ?? [];
@@ -299,7 +313,7 @@ export function groupGatherings(items: Gathering[]) {
     buckets.set(label, list);
   }
 
-  const order = ["This week", "Later this month"];
+  const order = ["This week", "Next week", "Later this month"];
   for (const label of order) {
     const list = buckets.get(label);
     if (list?.length) groups.push({ label, items: list });
@@ -311,6 +325,24 @@ export function groupGatherings(items: Gathering[]) {
   }
 
   return groups;
+}
+
+export function startOfThisWeek(now = new Date()) {
+  const start = new Date(now);
+  const daysFromMonday = (start.getDay() + 6) % 7;
+  start.setDate(start.getDate() - daysFromMonday);
+  start.setHours(0, 0, 0, 0);
+  return start;
+}
+
+export function isBeforeThisWeek(isoDate: string, now = new Date()) {
+  const start = startOfThisWeek(now);
+  const stamp = [
+    start.getFullYear(),
+    String(start.getMonth() + 1).padStart(2, "0"),
+    String(start.getDate()).padStart(2, "0"),
+  ].join("-");
+  return isoDate < stamp;
 }
 
 export function formatCardDate(iso: string) {
