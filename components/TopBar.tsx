@@ -16,6 +16,7 @@ export default function TopBar() {
   const pathname = usePathname();
   const router = useRouter();
   const [user, setUser] = useState<PublicUser | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     const session = getUserSession();
@@ -42,6 +43,19 @@ export default function TopBar() {
     };
   }, [pathname]);
 
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [menuOpen]);
+
   async function signOut() {
     await fetch("/api/auth/signout", { method: "POST" });
     clearUserSession();
@@ -50,71 +64,93 @@ export default function TopBar() {
     router.refresh();
   }
 
+  function linkIsActive(href: string) {
+    return href === "/"
+      ? pathname === "/" || pathname.startsWith("/gatherings")
+      : pathname.startsWith("/journal");
+  }
+
+  const accountActions = user ? (
+    <>
+      <Link href="/dashboard" className="site-account">
+        {user.name}
+      </Link>
+      <button type="button" onClick={signOut} className="site-signin">
+        Sign out
+      </button>
+    </>
+  ) : (
+    <Link href="/organization/auth" className="site-signin">
+      <span className="site-signin-short">Sign in</span>
+      <span className="site-signin-long">Sign in to submit a gathering</span>
+      <span aria-hidden>→</span>
+    </Link>
+  );
+
   return (
-    <header className="sticky top-0 z-40 w-full border-y border-[#2c2c2c] bg-[#141414] [height:var(--topbar-height,4.25rem)]">
-      <div className="grid h-full w-full grid-cols-[1fr_auto_1fr] items-center px-4 sm:px-8 lg:px-12">
-        <Link
-          href="/"
-          className="flex items-center gap-2 justify-self-start text-white"
-        >
-          <MajlisMark className="h-3 w-3 text-[#e23b32] sm:h-3.5 sm:w-3.5" />
-          <span className="text-[0.72rem] font-bold uppercase leading-none tracking-[0.12em] sm:text-[0.95rem] sm:tracking-[0.14em]">
-            Khirka Events
-          </span>
-        </Link>
+    <header className={menuOpen ? "site-topbar is-menu-open" : "site-topbar"}>
+      <Link href="/" className="site-brand">
+        <MajlisMark className="site-brand-mark" />
+        <span>Khirka Events</span>
+      </Link>
 
-        <nav className="flex items-center gap-5 justify-self-center sm:gap-8">
-          {navLinks.map((link) => {
-            const active =
-              link.href === "/"
-                ? pathname === "/" || pathname.startsWith("/gatherings")
-                : pathname.startsWith("/journal");
+      <nav className="site-nav" aria-label="Primary">
+        {navLinks.map((link) => (
+          <Link
+            key={link.href}
+            href={link.href}
+            aria-current={linkIsActive(link.href) ? "page" : undefined}
+          >
+            {link.label}
+          </Link>
+        ))}
+      </nav>
 
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={`relative text-[0.62rem] font-medium uppercase leading-none tracking-[0.16em] transition-colors sm:text-[0.7rem] sm:tracking-[0.18em] ${
-                  active
-                    ? "pb-1.5 text-white after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:bg-[#c45c3e] after:content-['']"
-                    : "text-[#8a8a8a] hover:text-white"
-                }`}
-                aria-current={active ? "page" : undefined}
-              >
-                {link.label}
-              </Link>
-            );
-          })}
+      <div className="site-topbar-end">{accountActions}</div>
+
+      <button
+        type="button"
+        className="site-menu-button"
+        aria-expanded={menuOpen}
+        aria-controls="site-menu"
+        onClick={() => setMenuOpen((open) => !open)}
+      >
+        <span />
+        <span />
+        <span />
+        <span className="site-menu-label">{menuOpen ? "Close menu" : "Open menu"}</span>
+      </button>
+
+      <div id="site-menu" className={menuOpen ? "site-menu is-open" : "site-menu"}>
+        <nav aria-label="Mobile">
+          <Link href="/" aria-current={linkIsActive("/") ? "page" : undefined}>
+            <span className="site-menu-index">01</span>
+            <span className="site-menu-title">Discover</span>
+          </Link>
+          <Link
+            href="/journal/archive"
+            aria-current={linkIsActive("/journal/archive") ? "page" : undefined}
+          >
+            <span className="site-menu-index">02</span>
+            <span className="site-menu-title">Archive</span>
+          </Link>
+          <Link href={user ? "/dashboard" : "/organization/auth"}>
+            <span className="site-menu-index">03</span>
+            <span className="site-menu-title">
+              Submit a
+              <br />
+              gathering
+            </span>
+          </Link>
         </nav>
-
-        <div className="flex items-center justify-self-end gap-3">
+        <p className="site-menu-foot">
+          <span>© 2026 Khirka Events</span>
           {user ? (
-            <>
-              <Link
-                href="/dashboard"
-                className="hidden max-w-[10rem] truncate text-[0.7rem] font-medium uppercase tracking-[0.14em] text-white/80 transition-colors hover:text-white sm:inline"
-              >
-                {user.name}
-              </Link>
-              <button
-                type="button"
-                onClick={signOut}
-                className="inline-flex items-center border border-white/30 px-3 py-2 text-[0.62rem] font-medium uppercase leading-none tracking-[0.14em] text-white transition-colors hover:border-white/70 sm:px-4 sm:text-[0.68rem]"
-              >
-                Sign out
-              </button>
-            </>
-          ) : (
-            <Link
-              href="/organization/auth"
-              className="inline-flex items-center gap-2 border border-white/35 px-3 py-2 text-[0.62rem] font-medium uppercase leading-none tracking-[0.12em] text-white transition-colors hover:border-white/70 sm:px-4 sm:text-[0.68rem] sm:tracking-[0.14em]"
-            >
-              <span className="sm:hidden">Sign in</span>
-              <span className="hidden sm:inline">Sign in to submit a gathering</span>
-              <span aria-hidden>→</span>
-            </Link>
-          )}
-        </div>
+            <button type="button" onClick={signOut}>
+              Sign out
+            </button>
+          ) : null}
+        </p>
       </div>
     </header>
   );

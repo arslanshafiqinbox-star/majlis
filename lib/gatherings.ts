@@ -7,8 +7,8 @@ export type GatheringCountryId = (typeof GATHERING_COUNTRIES)[number]["id"];
 
 export const GATHERING_TYPES = [
   { id: "mawlid", label: "Mawlid" },
-  { id: "dhikr", label: "Dhikr" },
-  { id: "retreats", label: "Retreats" },
+  { id: "dhikr", label: "Dhikr & Gatherings" },
+  { id: "retreats", label: "Sufi Retreats" },
   { id: "study", label: "Study & Learning" },
   { id: "family", label: "Family" },
 ] as const;
@@ -16,8 +16,8 @@ export const GATHERING_TYPES = [
 export const GATHERING_TABS = [
   { id: "all", label: "All gatherings" },
   { id: "mawlid", label: "Mawlid" },
-  { id: "dhikr", label: "Dhikr" },
-  { id: "retreats", label: "Retreats" },
+  { id: "dhikr", label: "Dhikr & Gatherings" },
+  { id: "retreats", label: "Sufi Retreats" },
   { id: "study", label: "Study & Learning" },
   { id: "family", label: "Family" },
 ] as const;
@@ -284,8 +284,28 @@ export function sortGatherings(
   });
 }
 
-export function groupGatherings(items: Gathering[]) {
-  const now = new Date();
+function gatheringStart(item: Gathering) {
+  const [year, month, day] = item.date.split("-").map(Number);
+  if (!year || !month || !day) return null;
+
+  const match = item.time
+    .trim()
+    .toLowerCase()
+    .match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$/);
+  if (!match) return new Date(year, month - 1, day, 12, 0, 0, 0);
+
+  let hours = Number(match[1]);
+  const minutes = Number(match[2] ?? "0");
+  const meridiem = match[3];
+  if (meridiem === "pm" && hours < 12) hours += 12;
+  if (meridiem === "am" && hours === 12) hours = 0;
+  if (hours > 23 || minutes > 59) return new Date(year, month - 1, day, 12, 0, 0, 0);
+
+  return new Date(year, month - 1, day, hours, minutes, 0, 0);
+}
+
+export function groupGatherings(items: Gathering[], now = new Date()) {
+  const nextDay = new Date(now.getTime() + 24 * 60 * 60 * 1000);
   const endOfWeek = new Date(now);
   endOfWeek.setDate(now.getDate() + ((7 - now.getDay()) % 7));
   endOfWeek.setHours(23, 59, 59, 999);
@@ -298,13 +318,15 @@ export function groupGatherings(items: Gathering[]) {
   const buckets = new Map<string, Gathering[]>();
 
   for (const item of items) {
-    const date = new Date(`${item.date}T12:00:00`);
+    const start = gatheringStart(item);
+    const date = start ?? new Date(`${item.date}T12:00:00`);
     let label = date.toLocaleDateString("en-GB", {
       month: "long",
       year: "numeric",
     });
 
-    if (date <= endOfWeek) label = "This week";
+    if (start && start >= now && start <= nextDay) label = "Next 24 hours";
+    else if (date <= endOfWeek) label = "This week";
     else if (date <= endOfNextWeek) label = "Next week";
     else if (date <= endOfMonth) label = "Later this month";
 
@@ -313,7 +335,7 @@ export function groupGatherings(items: Gathering[]) {
     buckets.set(label, list);
   }
 
-  const order = ["This week", "Next week", "Later this month"];
+  const order = ["Next 24 hours", "This week", "Next week", "Later this month"];
   for (const label of order) {
     const list = buckets.get(label);
     if (list?.length) groups.push({ label, items: list });

@@ -27,6 +27,8 @@ const poster = Anton({
   variable: "--font-poster",
   subsets: ["latin"],
   weight: "400",
+  display: "swap",
+  style: "normal",
 });
 
 export const metadata: Metadata = {

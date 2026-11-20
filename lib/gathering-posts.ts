@@ -14,6 +14,7 @@ export type PublicGathering = {
   location_link: string;
   booking: string;
   attendance: string;
+  organisation: string;
   about: string;
   gathering_photos: string[];
   speakers: GatheringSpeaker[];
@@ -35,7 +36,8 @@ export function toPublicGathering(doc: GatheringDoc): PublicGathering {
     country: doc.country ?? "",
     location_link: doc.location_link,
     booking: doc.booking,
-    attendance: doc.attendance,
+    attendance: doc.attendance ?? "",
+    organisation: doc.organisation?.trim() || "pvt",
     about: doc.about,
     gathering_photos: doc.gathering_photos ?? [],
     speakers: doc.speakers ?? [],
@@ -74,6 +76,7 @@ export function parseGatheringInput(body: Record<string, unknown>) {
   const location_link = String(body.location_link ?? "").trim();
   const booking = String(body.booking ?? "").trim();
   const attendance = String(body.attendance ?? "").trim();
+  const organisation = String(body.organisation ?? "").trim() || "pvt";
   const about = String(body.about ?? "").trim();
   const aboutText = about
     .replace(/<[^>]*>/g, " ")
@@ -121,6 +124,7 @@ export function parseGatheringInput(body: Record<string, unknown>) {
     location_link,
     booking,
     attendance,
+    organisation,
     about,
     gathering_photos,
     speakers,

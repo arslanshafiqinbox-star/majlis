@@ -445,6 +445,7 @@ export type GatheringDoc = {
   location_link: string;
   booking: string;
   attendance: string;
+  organisation?: string;
   about: string;
   gathering_photos: string[];
   speakers: GatheringSpeaker[];

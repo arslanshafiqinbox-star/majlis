@@ -43,7 +43,8 @@ function toDiscoverGathering(
   host?: string
 ): Gathering {
   const when = new Date(gathering.datetime);
-  const organisation = host?.trim();
+  const accountHost = host?.trim();
+  const organisation = gathering.organisation?.trim() || accountHost || "pvt";
 
   return {
     id: gathering.id,
@@ -64,8 +65,8 @@ function toDiscoverGathering(
     city: gathering.location,
     tags: [gathering.type, gathering.attendance].filter(Boolean),
     description: plainText(gathering.about).slice(0, 220),
-    host: organisation || "Community-hosted",
-    verified: Boolean(organisation),
+    host: organisation,
+    verified: Boolean(accountHost),
     type: gatheringTypeId(gathering.type_id),
     country: gathering.country,
     image: gathering.gathering_photos[0] ?? "",
@@ -115,12 +116,12 @@ export async function getPublicGatheringById(id: string) {
   if (!doc) return null;
 
   const poster = await users.findOne({ _id: doc.posted_by });
-  const host = (poster?.businessName || poster?.name || "").trim();
+  const host = doc.organisation?.trim() || "pvt";
 
   return {
     ...toPublicGathering(doc),
-    host: host || "Community-hosted",
-    hostInitials: initials(host || "Community-hosted"),
+    host,
+    hostInitials: initials(host),
     hostSince: poster?.created_at ? poster.created_at.getFullYear() : null,
     verified: Boolean(poster?.businessName?.trim()),
   } satisfies PublicGatheringDetail;

@@ -35,6 +35,7 @@ export default function GatheringForm({
   const [locationLink, setLocationLink] = useState("");
   const [booking, setBooking] = useState("");
   const [attendance, setAttendance] = useState("");
+  const [organisation, setOrganisation] = useState("pvt");
   const [about, setAbout] = useState("");
   const [photos, setPhotos] = useState<string[]>([""]);
   const [speakers, setSpeakers] = useState<SpeakerRow[]>([
@@ -70,7 +71,8 @@ export default function GatheringForm({
         );
         setLocationLink(item.location_link);
         setBooking(item.booking);
-        setAttendance(item.attendance);
+        setAttendance(item.attendance ?? "");
+        setOrganisation(item.organisation?.trim() || "pvt");
         setAbout(item.about);
         setPhotos(item.gathering_photos.length ? item.gathering_photos : [""]);
         setSpeakers(
@@ -107,6 +109,7 @@ export default function GatheringForm({
         location_link: locationLink,
         booking,
         attendance,
+        organisation,
         about,
         gathering_photos: photos,
         speakers,
@@ -176,6 +179,36 @@ export default function GatheringForm({
               required
               className={fieldClass}
             />
+          </label>
+
+          <label className="mt-8 block">
+            <span className="text-[0.65rem] font-medium uppercase tracking-[0.16em] text-[#8c857c]">
+              Note
+            </span>
+            <input
+              value={attendance}
+              onChange={(e) => setAttendance(e.target.value)}
+              placeholder="Write anything"
+              className={fieldClass}
+            />
+            <span className="mt-2 block text-[0.8rem] text-[#8c857c]">
+              Shows on the gathering card. Write whatever you want.
+            </span>
+          </label>
+
+          <label className="mt-8 block">
+            <span className="text-[0.65rem] font-medium uppercase tracking-[0.16em] text-[#8c857c]">
+              Organisation
+            </span>
+            <input
+              value={organisation}
+              onChange={(e) => setOrganisation(e.target.value)}
+              placeholder="pvt"
+              className={fieldClass}
+            />
+            <span className="mt-2 block text-[0.8rem] text-[#8c857c]">
+              Starts as pvt. Rename it whenever you want.
+            </span>
           </label>
 
           <label className="mt-8 block">
@@ -258,18 +291,6 @@ export default function GatheringForm({
               value={booking}
               onChange={(e) => setBooking(e.target.value)}
               placeholder="Link or booking notes"
-              className={fieldClass}
-            />
-          </label>
-
-          <label className="mt-8 block">
-            <span className="text-[0.65rem] font-medium uppercase tracking-[0.16em] text-[#8c857c]">
-              Attendance
-            </span>
-            <input
-              value={attendance}
-              onChange={(e) => setAttendance(e.target.value)}
-              placeholder="e.g. 80 or Open"
               className={fieldClass}
             />
           </label>

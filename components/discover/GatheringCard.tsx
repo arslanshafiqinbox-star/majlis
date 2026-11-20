@@ -1,43 +1,60 @@
 import Link from "next/link";
+import { MapPin } from "lucide-react";
 import { formatCardDate, type Gathering } from "@/lib/gatherings";
 
 type GatheringCardProps = {
   gathering: Gathering;
+  past?: boolean;
 };
 
-export default function GatheringCard({ gathering }: GatheringCardProps) {
+function milesLabel(miles?: number) {
+  if (miles == null) return "";
+  const value = Number.isInteger(miles) ? String(miles) : miles.toFixed(1);
+  return `${value}mi`;
+}
+
+export default function GatheringCard({ gathering, past = false }: GatheringCardProps) {
   const date = formatCardDate(gathering.date);
-  const when =
-    `${date.weekday} ${date.day} ${date.month} · ${gathering.time}`.toUpperCase();
+  const when = `${date.weekday} · ${gathering.time}`.toUpperCase();
+  const cadence = (gathering.tags[1] ?? "").trim();
+  const place = [gathering.city, milesLabel(gathering.miles)]
+    .filter(Boolean)
+    .join(" · ")
+    .toUpperCase();
 
   return (
-    <article className="relative flex items-start gap-4 py-5">
+    <article className="discover-card">
       <Link
         href={`/gatherings/${gathering.id}`}
-        className="absolute inset-0"
+        className="discover-card-link"
         aria-label={gathering.title}
       />
-      <div className="flex h-[5.25rem] items-stretch gap-4">
-        <div className="w-px shrink-0 bg-[#16140e]" />
-        <div className="h-full w-[7.15rem] shrink-0 bg-[#c2c2c2]">
-          {gathering.image ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={gathering.image}
-              alt=""
-              className="h-full w-full object-cover"
-            />
-          ) : null}
-        </div>
+      <div className="discover-card-day">
+        <span>{date.weekday}</span>
+        {cadence ? <small>{cadence}</small> : null}
       </div>
-
-      <div className="min-w-0 flex-1 pt-1">
-        <p className="text-[0.68rem] font-medium uppercase tracking-[0.14em] text-[#89443d]">
-          {when}
-        </p>
-        <h3 className="mt-1.5 font-[family-name:var(--font-poster)] text-[1.85rem] uppercase leading-[0.88] tracking-[0.01em] text-[#141210] sm:text-[2.35rem] lg:text-[2.7rem]">
-          {gathering.title}
-        </h3>
+      <div className="discover-card-rule" />
+      <div className="discover-card-photo">
+        {gathering.image ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={gathering.image} alt="" />
+        ) : null}
+        {past ? <span className="past-stamp">Past</span> : null}
+      </div>
+      <div className="discover-card-body">
+        <p className="discover-card-when">{when}</p>
+        <h3>{gathering.title}</h3>
+        {place || cadence ? (
+          <p className="discover-card-place">
+            <MapPin strokeWidth={1.75} />
+            {place ? <span>{place}</span> : null}
+            {cadence ? <span className="discover-card-cadence">{cadence}</span> : null}
+          </p>
+        ) : null}
+        {gathering.description ? (
+          <p className="discover-card-copy">{gathering.description}</p>
+        ) : null}
+        {gathering.host ? <p className="discover-card-host">{gathering.host}</p> : null}
       </div>
     </article>
   );

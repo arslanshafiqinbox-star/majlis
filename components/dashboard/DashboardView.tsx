@@ -305,6 +305,11 @@ export default function DashboardView() {
                       <span className="px-1.5">·</span>
                       {item.country ? `${item.location} · ${item.country}` : item.location}
                     </p>
+                    {item.attendance ? (
+                      <p className="mt-1 text-[0.78rem] font-semibold uppercase tracking-[0.12em] text-[#a34a3c]">
+                        {item.attendance}
+                      </p>
+                    ) : null}
                   </div>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">

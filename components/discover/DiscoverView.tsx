@@ -1,12 +1,12 @@
 "use client";
 
 import { ChevronDown, Search, SlidersHorizontal, X } from "lucide-react";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import DiscoverSidebar from "@/components/discover/DiscoverSidebar";
 import GatheringCard from "@/components/discover/GatheringCard";
 import {
   GATHERING_COUNTRIES,
-  GATHERING_TABS,
   GATHERING_TYPES,
   filterGatherings,
   groupGatherings,
@@ -14,11 +14,10 @@ import {
   typeCounts,
   type Gathering,
   type GatheringCountryId,
-  type GatheringTabId,
   type GatheringTypeId,
 } from "@/lib/gatherings";
 
-const PAGE_SIZE = 12;
+const PREVIEW_SIZE = 5;
 
 export default function DiscoverView({
   gatherings,
@@ -26,13 +25,12 @@ export default function DiscoverView({
   gatherings: Gathering[];
 }) {
   const [query, setQuery] = useState("");
-  const [tab, setTab] = useState<GatheringTabId>("all");
   const [country, setCountry] = useState<GatheringCountryId>(GATHERING_COUNTRIES[0].id);
   const [selectedTypes, setSelectedTypes] = useState<GatheringTypeId[]>(
     GATHERING_TYPES.map((type) => type.id)
   );
   const [sort, setSort] = useState<"date" | "distance">("date");
-  const [visible, setVisible] = useState(PAGE_SIZE);
+  const [showAll, setShowAll] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   const counts = useMemo(
@@ -44,7 +42,7 @@ export default function DiscoverView({
     const next = sortGatherings(
       filterGatherings(gatherings, {
         query,
-        tab,
+        tab: "all",
         types: selectedTypes,
         distance: "nationwide",
         country,
@@ -52,14 +50,14 @@ export default function DiscoverView({
       sort
     );
     return next;
-  }, [gatherings, query, tab, selectedTypes, country, sort]);
+  }, [gatherings, query, selectedTypes, country, sort]);
 
-  const visibleItems = filtered.slice(0, visible);
+  const visibleItems = showAll ? filtered : filtered.slice(0, PREVIEW_SIZE);
   const groups = groupGatherings(visibleItems);
-  const canLoadMore = visible < filtered.length;
+  const canLoadMore = !showAll && filtered.length > PREVIEW_SIZE;
 
   function toggleType(id: GatheringTypeId) {
-    setVisible(PAGE_SIZE);
+    setShowAll(false);
     setSelectedTypes((current) => {
       if (current.includes(id)) {
         const next = current.filter((type) => type !== id);
@@ -74,7 +72,7 @@ export default function DiscoverView({
       country={country}
       onCountryChange={(value) => {
         setCountry(value);
-        setVisible(PAGE_SIZE);
+        setShowAll(false);
       }}
       selectedTypes={selectedTypes}
       onToggleType={toggleType}
@@ -93,69 +91,40 @@ export default function DiscoverView({
           Discover
         </h1>
 
-        <div className="mt-10 lg:mt-12 lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:items-end lg:gap-x-10">
-          <div className="flex items-end gap-3 border-b border-[#16140e] pb-2 lg:col-start-2">
-            <button
-              type="button"
-              onClick={() => setFiltersOpen(true)}
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center border border-[#16140e] lg:hidden"
-              aria-label="Open filters"
-            >
-              <SlidersHorizontal className="h-3.5 w-3.5" />
-            </button>
-            <label className="flex min-w-0 flex-1 items-center gap-2.5">
-              <Search
-                className="h-[1.05rem] w-[1.05rem] shrink-0 text-[#7a766c]"
-                strokeWidth={1.75}
-              />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => {
-                  setQuery(e.target.value);
-                  setVisible(PAGE_SIZE);
-                }}
-                placeholder="Search"
-                className="w-full border-0 bg-transparent text-[0.95rem] font-bold uppercase tracking-[0.14em] text-[#141210] outline-none placeholder:text-[#7a766c]"
-              />
-            </label>
-          </div>
-        </div>
-
-        <div className="mt-6 grid items-start gap-x-10 lg:grid-cols-[13rem_minmax(0,1fr)]">
+        <div className="mt-10 grid items-start gap-x-10 lg:mt-12 lg:grid-cols-[13rem_minmax(0,1fr)]">
           <aside className="sticky top-[var(--topbar-height,4.25rem)] hidden max-h-[calc(100dvh-var(--topbar-height,4.25rem))] overflow-y-auto overscroll-contain lg:block">
             {sidebar}
           </aside>
 
           <section className="min-w-0">
-            <div className="flex gap-x-7 gap-y-2 overflow-x-auto">
-              {GATHERING_TABS.map((item) => {
-                const active = tab === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => {
-                      setTab(item.id);
-                      setVisible(PAGE_SIZE);
-                    }}
-                    className={`shrink-0 pb-1.5 text-[0.68rem] font-medium uppercase tracking-[0.12em] ${
-                      active
-                        ? "border-b-2 border-[#89443d] text-[#141210]"
-                        : "border-b-2 border-transparent text-[#8d887f] hover:text-[#141210]"
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                );
-              })}
+            <div className="discover-search">
+              <label>
+                <Search strokeWidth={1.6} />
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setShowAll(false);
+                  }}
+                  placeholder="Search"
+                  aria-label="Search gatherings"
+                />
+              </label>
+              <button
+                type="button"
+                className="discover-filters-button"
+                onClick={() => setFiltersOpen(true)}
+                aria-label="Open filters"
+              >
+                <SlidersHorizontal />
+              </button>
             </div>
-            <div className="mt-2 h-px bg-[#e1ddd2]" />
 
             <div className="mt-3.5 flex items-center justify-between gap-4">
               <p className="text-[0.82rem] text-[#807c71]">
                 {filtered.length} upcoming gathering
-                {filtered.length === 1 ? "" : "s"},{" "}
+                {filtered.length === 1 ? "" : "s"} in the {country},{" "}
                 {sort === "date" ? "soonest" : "nearest"} first
               </p>
               <label className="inline-flex shrink-0 items-center gap-1 text-[0.82rem] text-[#807c71]">
@@ -200,17 +169,28 @@ export default function DiscoverView({
               ))
             )}
 
-            {canLoadMore ? (
-              <div className="flex justify-center pt-8">
+            <div className="flex flex-col items-center pt-10">
+              {canLoadMore ? (
                 <button
                   type="button"
-                  onClick={() => setVisible((count) => count + PAGE_SIZE)}
-                  className="border border-[#16140e] px-3 py-1.5 text-[0.62rem] font-bold uppercase tracking-[0.12em] text-[#141210] transition-colors hover:bg-[#16140e] hover:text-[#f2eee3]"
+                  onClick={() => setShowAll(true)}
+                  className="border border-[#16140e] px-7 py-3.5 text-[0.68rem] font-medium uppercase tracking-[0.22em] text-[#141210] transition-colors hover:bg-[#16140e] hover:text-[#f2eee3]"
                 >
                   Load more gatherings
                 </button>
-              </div>
-            ) : null}
+              ) : null}
+              <p
+                className={`text-center text-[0.95rem] text-[#8a8680]${canLoadMore ? " mt-7" : ""}`}
+              >
+                Looking for a gathering that&apos;s already happened?{" "}
+                <Link
+                  href="/journal/archive"
+                  className="text-[#141210] underline decoration-[#8b3d32] decoration-2 underline-offset-[5px] transition-colors hover:text-[#8b3d32]"
+                >
+                  Browse the archive
+                </Link>
+              </p>
+            </div>
           </section>
         </div>
 

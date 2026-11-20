@@ -154,7 +154,7 @@ export default function GatheringInfoCard({
       {attendance ? (
         <InfoRow
           icon={<CircleCheck className="h-3.5 w-3.5" strokeWidth={1.75} />}
-          label="Attendance"
+          label="Note"
         >
           {attendance}
         </InfoRow>
