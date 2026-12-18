@@ -1,26 +1,23 @@
 import type { Metadata } from "next";
-import { Anton, Fraunces, Geist, Geist_Mono, Libre_Bodoni } from "next/font/google";
+import { Anton, Fraunces, Geist_Mono, Reem_Kufi, Work_Sans } from "next/font/google";
 import "./globals.css";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
 
-const heroSerif = Libre_Bodoni({
-  variable: "--font-hero-serif",
+const body = Work_Sans({
+  variable: "--font-body",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
 });
 
-const displaySerif = Fraunces({
-  variable: "--font-display",
+const serif = Fraunces({
+  variable: "--font-serif",
   subsets: ["latin"],
+  style: "italic",
+  weight: "400",
 });
 
 const poster = Anton({
@@ -29,6 +26,12 @@ const poster = Anton({
   weight: "400",
   display: "swap",
   style: "normal",
+});
+
+const kufi = Reem_Kufi({
+  variable: "--font-kufi",
+  subsets: ["arabic", "latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
@@ -44,7 +47,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="scroll-smooth">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${heroSerif.variable} ${displaySerif.variable} ${poster.variable} antialiased`}
+        className={`${body.variable} ${geistMono.variable} ${serif.variable} ${poster.variable} ${kufi.variable} antialiased`}
       >
         {children}
       </body>

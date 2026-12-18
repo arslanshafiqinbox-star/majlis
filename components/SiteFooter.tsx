@@ -1,14 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Reem_Kufi } from "next/font/google";
 import { ArrowRight } from "lucide-react";
 import { useState } from "react";
-
-const arabic = Reem_Kufi({
-  weight: "600",
-  subsets: ["arabic"],
-});
 
 const footerNav = [
   { href: "/", label: "Discover" },
@@ -115,7 +109,7 @@ export default function SiteFooter() {
           Khirka
         </p>
         <p
-          className={`${arabic.className} footer-arabic text-center text-[#a34a3c]`}
+          className="footer-arabic text-center text-[#a34a3c]"
           lang="ar"
           dir="rtl"
         >
@@ -124,12 +118,12 @@ export default function SiteFooter() {
 
         <div className="mt-8 border-t border-white/15 sm:mt-10" />
 
-        <nav className="flex flex-wrap items-center justify-center gap-x-5 gap-y-3 px-1 py-5 sm:gap-x-8">
+        <nav className="flex flex-wrap items-center justify-center gap-x-8 gap-y-4 px-1 py-6 sm:gap-x-12">
           {footerNav.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className="relative pb-1 text-[0.72rem] font-bold uppercase tracking-[0.16em] text-[#f4f0e6] transition-colors duration-200 hover:text-[#a34a3c] after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:scale-x-0 after:bg-[#a34a3c] after:transition-transform after:duration-200 hover:after:scale-x-100"
+              className="footer-link relative pb-1 text-[1.15rem] uppercase tracking-[0.12em] text-[#f4f0e6] transition-colors duration-200 hover:text-[#a34a3c] after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:scale-x-0 after:bg-[#a34a3c] after:transition-transform after:duration-200 hover:after:scale-x-100 sm:text-[1.45rem]"
             >
               {link.label}
             </Link>
@@ -147,7 +141,7 @@ export default function SiteFooter() {
               <Link
                 key={link.href}
                 href={link.href}
-                className="relative pb-1 text-[0.6rem] font-bold uppercase tracking-[0.14em] text-[#8a8680] transition-colors duration-200 hover:text-[#a34a3c] after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:scale-x-0 after:bg-[#a34a3c] after:transition-transform after:duration-200 hover:after:scale-x-100"
+                className="footer-link relative pb-1 text-[0.72rem] uppercase tracking-[0.14em] text-[#8a8680] transition-colors duration-200 hover:text-[#a34a3c] after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:scale-x-0 after:bg-[#a34a3c] after:transition-transform after:duration-200 hover:after:scale-x-100"
               >
                 {link.label}
               </Link>
@@ -168,7 +162,7 @@ export default function SiteFooter() {
               }
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
-            className="relative pb-1 text-[0.62rem] font-bold uppercase tracking-[0.16em] text-[#f4f0e6] transition-colors duration-200 hover:text-[#a34a3c] after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:scale-x-0 after:bg-[#a34a3c] after:transition-transform after:duration-200 hover:after:scale-x-100 sm:justify-self-end sm:text-right"
+            className="footer-link relative pb-1 text-[0.62rem] uppercase tracking-[0.16em] text-[#f4f0e6] transition-colors duration-200 hover:text-[#a34a3c] after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:scale-x-0 after:bg-[#a34a3c] after:transition-transform after:duration-200 hover:after:scale-x-100 sm:justify-self-end sm:text-right"
           >
             Back to top ↑
           </button>

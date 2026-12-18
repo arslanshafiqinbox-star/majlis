@@ -19,7 +19,7 @@ export default function ArchiveView({ gatherings }: { gatherings: Gathering[] })
 
   return (
     <main className="bg-[#f3efe6] px-[clamp(1.25rem,5vw,4.5rem)] pb-20 pt-8 text-[#141210] sm:pt-12">
-      <div>
+      <div className="mx-auto w-full max-w-6xl">
         <div className="grid items-end gap-8 lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-8">
           <div className="min-w-0">
             <p className="flex items-center gap-2.5 text-[0.62rem] font-medium uppercase tracking-[0.2em] text-[#a34a3c]">
@@ -48,7 +48,7 @@ export default function ArchiveView({ gatherings }: { gatherings: Gathering[] })
           groups.map((group) => (
             <section key={group.label} className="mt-8">
               <p className="flex items-center gap-3">
-                <span className="border border-[#16140e] px-1.5 py-[0.2rem] text-[0.62rem] font-bold uppercase leading-none tracking-[0.12em]">
+                <span className="border border-[#16140e] px-2.5 py-1.5 text-[0.95rem] font-bold uppercase leading-none tracking-[0.12em]">
                   {group.label}
                 </span>
                 <span className="h-px flex-1 bg-[#16140e]" />

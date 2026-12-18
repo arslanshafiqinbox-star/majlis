@@ -23,7 +23,7 @@ export default function GatheringCard({ gathering, past = false }: GatheringCard
     .toUpperCase();
 
   return (
-    <article className="discover-card">
+    <article className={past ? "discover-card is-past" : "discover-card"}>
       <Link
         href={`/gatherings/${gathering.id}`}
         className="discover-card-link"

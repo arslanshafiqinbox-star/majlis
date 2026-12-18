@@ -28,7 +28,7 @@ export default function InfoPage({
         <h1 className="mt-4 font-[family-name:var(--font-poster)] text-[clamp(3.2rem,8vw,5.75rem)] uppercase leading-[0.84] tracking-[0.01em]">
           {title}
         </h1>
-        <p className="mt-6 max-w-xl text-[1.02rem] leading-relaxed text-[#5c574f]">
+        <p className="info-lede mt-6 max-w-xl text-[1.15rem] leading-relaxed text-[#5c574f]">
           {lede}
         </p>
         <div className="mt-12 space-y-10 border-t border-[#d9d4c8] pt-10">
